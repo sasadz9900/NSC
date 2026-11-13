@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@theme {
+  /* NSC Natural Sciences Abyssal & Surface Palette */
+  --color-nsc-abyss: #080C0A;
+  --color-nsc-obsidian: #0E1411;
+  --color-nsc-slateMoss: #151F1B;
+  --color-nsc-deepForest: #1C2A24;
+
+  /* NSC Botanical & Mineral Greens */
+  --color-nsc-pine: #233B31;
+  --color-nsc-emerald: #2F5E48;
+  --color-nsc-foliage: #438263;
+  --color-nsc-bioluminescent: #34D399;
+  --color-nsc-vitality: #4ADE80;
+
+  /* Earth, Amber & Specimen Accents */
+  --color-nsc-fossilAmber: #C8955A;
+  --color-nsc-mineralOchre: #9C733E;
+
+  /* Editorial Light Surfaces & Typography */
+  --color-nsc-calcifiedWhite: #F5F8F6;
+  --color-nsc-paleStone: #E5ECE7;
+  --color-nsc-ashMuted: #9BA8A0;
+  --color-nsc-deepSoilMuted: #5F6E66;
+
+  /* Typography Fonts */
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+
+  /* Animation Easing Tokens */
+  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cinematic: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-natural: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+:root {
+  --background: #080C0A;
+  --foreground: #F5F8F6;
+  --font-heading: 'HelveticaNowDisplay-Medium', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'HelveticaNowDisplayW01-Rg', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom subtle scrollbar styling matching organic theme */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080C0A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1C2A24;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2F5E48;
+}
+
+/* Selection color matching bioluminescent moss */
+::selection {
+  background-color: rgba(52, 211, 153, 0.25);
+  color: #F5F8F6;
+}
+
+@keyframes cursorBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.animate-cursor-blink {
+  animation: cursorBlink 1s step-end infinite;
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}

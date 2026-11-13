@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body { background: #1a3325; margin: 0; display: flex; justify-content: space-around; align-items: center; height: 100vh; }
+.box { width: 500px; height: 350px; perspective: 1000px; }
+.box img { width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 65%; }
+.down-neg { transform: perspective(1000px) rotateX(-12deg) translateY(18px); }
+.center { transform: perspective(1000px) rotateX(0deg) translateY(0px); }
+.up-pos { transform: perspective(1000px) rotateX(12deg) translateY(-14px); }
+</style>
+</head>
+<body>
+  <div><h3 style='color:white;text-align:center;'>DOWN (rotateX -12deg)</h3><div class='box'><img class='down-neg' src='file:///C:\Users\MED HIGH TECH\Documents\local\public\assets\nsc\frames\dense_pose_18.webp'></div></div>
+  <div><h3 style='color:white;text-align:center;'>MIDDLE (Face-to-Face)</h3><div class='box'><img class='center' src='file:///C:\Users\MED HIGH TECH\Documents\local\public\assets\nsc\frames\dense_pose_18.webp'></div></div>
+  <div><h3 style='color:white;text-align:center;'>UP (rotateX +12deg)</h3><div class='box'><img class='up-pos' src='file:///C:\Users\MED HIGH TECH\Documents\local\public\assets\nsc\frames\dense_pose_18.webp'></div></div>
+</body>
+</html>

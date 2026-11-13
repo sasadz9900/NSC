@@ -1,0 +1,17 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body { background: #222; margin: 0; display: flex; justify-content: space-around; align-items: center; height: 100vh; }
+.box { width: 400px; height: 600px; border: 2px solid yellow; perspective: 800px; }
+.box img { width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 65%; }
+.down-neg { transform: perspective(800px) rotateX(-15deg) translateY(20px); }
+.down-pos { transform: perspective(800px) rotateX(15deg) translateY(20px); }
+</style>
+</head>
+<body>
+  <div><h3>rotateX(-15deg)</h3><div class='box'><img class='down-neg' src='../public/assets/nsc/frames/dense_pose_18.webp'></div></div>
+  <div><h3>rotateX(+15deg)</h3><div class='box'><img class='down-pos' src='../public/assets/nsc/frames/dense_pose_18.webp'></div></div>
+</body>
+</html>
