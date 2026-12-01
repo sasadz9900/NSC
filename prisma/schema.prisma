@@ -1,0 +1,197 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+/// Administrator accounts for the private NSC management system.
+/// Roles: SUPER_ADMIN, PRESIDENT, VICE_PRESIDENT, SECRETARY, EXECUTIVE_ADMIN.
+model AdminUser {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  reviewedApplications   Application[]     @relation("ApplicationReviewer")
+  createdAttendanceEvents AttendanceEvent[] @relation("EventCreator")
+  auditLogs              AuditLog[]        @relation("AdminAuditLogs")
+
+  @@index([email])
+  @@index([role])
+}
+
+/// Formal membership applications submitted via the registration form.
+/// Status: PENDING, ACCEPTED, REJECTED.
+model Application {
+  id                   String    @id @default(cuid())
+  applicationId        String    @unique // e.g. "NSC-..."
+  firstName            String
+  lastName             String
+  phone                String
+  email                String
+  status               String    @default("PENDING")
+  submittedAt          DateTime  @default(now())
+  reviewedAt           DateTime?
+  reviewedById         String?
+  rejectionReason      String?
+  internalNotes        String?
+  departmentsFormatted String?   // Cache of selected department names for quick search
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  // Relations
+  reviewer          AdminUser?                    @relation("ApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  member            Member?                       @relation("ApplicationToMember")
+  departmentChoices ApplicationDepartmentChoice[]
+
+  @@index([applicationId])
+  @@index([email])
+  @@index([phone])
+  @@index([status])
+  @@index([submittedAt])
+}
+
+/// Relational bridge connecting an Application to chosen Departments.
+model ApplicationDepartmentChoice {
+  id            String      @id @default(cuid())
+  applicationId String
+  departmentId  String
+  createdAt     DateTime    @default(now())
+
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  department    Department  @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, departmentId])
+  @@index([applicationId])
+  @@index([departmentId])
+}
+
+/// Official registered members of the Natural Sciences Club.
+/// Status: ACTIVE, INACTIVE, ALUMNI, SUSPENDED.
+model Member {
+  id            String   @id @default(cuid())
+  memberId      String   @unique // e.g. "NSC-2026-XXXX"
+  firstName     String
+  lastName      String
+  phone         String
+  email         String
+  status        String   @default("ACTIVE")
+  joinedAt      DateTime @default(now())
+  academicYear  String   @default("2026 / 2027")
+  applicationId String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  application           Application?           @relation("ApplicationToMember", fields: [applicationId], references: [id], onDelete: SetNull)
+  departmentMemberships DepartmentMembership[]
+  attendanceRecords     AttendanceRecord[]
+  headedDepartments     Department[]           @relation("DepartmentHead")
+
+  @@index([memberId])
+  @@index([email])
+  @@index([phone])
+  @@index([status])
+  @@index([academicYear])
+}
+
+/// The six core departments of the Natural Sciences Club.
+/// 1. Peda, 2. Event, 3. Montage, 4. Design, 5. Sport, 6. Relation Intern et Extern.
+model Department {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  slug         String   @unique
+  description  String?
+  headMemberId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  headMember         Member?                       @relation("DepartmentHead", fields: [headMemberId], references: [id], onDelete: SetNull)
+  memberships        DepartmentMembership[]
+  applicationChoices ApplicationDepartmentChoice[]
+  attendanceEvents   AttendanceEvent[]
+
+  @@index([slug])
+  @@index([headMemberId])
+}
+
+/// Relational assignment connecting Members to their Department(s).
+/// Ensures strict relational integrity without unstructured JSON arrays.
+model DepartmentMembership {
+  id           String   @id @default(cuid())
+  memberId     String
+  departmentId String
+  assignedAt   DateTime @default(now())
+
+  member     Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, departmentId])
+  @@index([memberId])
+  @@index([departmentId])
+}
+
+/// Club assemblies, department meetings, workshops, or official club events.
+model AttendanceEvent {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  eventDate    DateTime
+  departmentId String?
+  createdById  String?
+  createdAt    DateTime @default(now())
+
+  department Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdBy  AdminUser?         @relation("EventCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  records    AttendanceRecord[]
+
+  @@index([eventDate])
+  @@index([departmentId])
+  @@index([createdById])
+}
+
+/// Individual member attendance entries for a specific event.
+/// Status: PRESENT, ABSENT, EXCUSED.
+model AttendanceRecord {
+  id         String   @id @default(cuid())
+  eventId    String
+  memberId   String
+  status     String   @default("PRESENT")
+  notes      String?
+  recordedAt DateTime @default(now())
+
+  event  AttendanceEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  member Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, memberId])
+  @@index([eventId])
+  @@index([memberId])
+  @@index([status])
+}
+
+/// Administrative audit log tracking sensitive actions across the management panel.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String   // e.g. APPLICATION_ACCEPTED, MEMBER_DELETED
+  entityType String   // e.g. Application, Member, Department
+  entityId   String?
+  details    String?  // JSON string or descriptive text
+  createdAt  DateTime @default(now())
+
+  actor AdminUser? @relation("AdminAuditLogs", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

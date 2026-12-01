@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Great+Vibes&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -43,6 +44,7 @@
   color-scheme: dark;
 }
 
+/* Enable smooth scrolling across the entire site */
 html {
   scroll-behavior: smooth;
   background-color: var(--background);
@@ -52,6 +54,29 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Full-bleed section anchors align cleanly to viewport top (sections provide their own ambient header clearance) */
+[id="start-here"],
+[id="hero"],
+[id="welcome"],
+[id="sofa"],
+[id="break-time"],
+[id="pink-hope"],
+[id="our-achievements"],
+[id="achievements"] {
+  scroll-margin-top: 0px;
+}
+
+/* Sub-section targets like the Membership Form maintain explicit clearance below fixed header */
+[id="membership-form"] {
+  scroll-margin-top: 6rem;
+}
+
+@media (min-width: 768px) {
+  [id="membership-form"] {
+    scroll-margin-top: 7.5rem;
   }
 }
 
@@ -102,10 +127,76 @@ body {
   animation: cursorBlink 1s step-end infinite;
 }
 
+@keyframes sofaBreathe {
+  0%, 100% {
+    transform: scale(1, 1) translateY(0px);
+  }
+  50% {
+    transform: scale(1.005, 0.995) translateY(0.5px);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float {
+  animation: floatGentle 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 .font-heading {
   font-family: var(--font-heading);
 }
 
 .font-body {
   font-family: var(--font-body);
+}
+
+/* Utility to hide scrollbar on horizontally scrollable navigation row */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* NSC Calligraphy & Handwriting Fonts */
+.font-calligraphy {
+  font-family: 'Great Vibes', 'Dancing Script', cursive;
+}
+
+.font-handwriting {
+  font-family: 'Caveat', cursive;
+}
+
+/* Clean printing style for NSC Member Card */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #nsc-member-card-printable,
+  #nsc-member-card-printable * {
+    visibility: visible;
+  }
+  #nsc-member-card-printable {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(1.1);
+    box-shadow: none !important;
+  }
 }

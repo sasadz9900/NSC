@@ -122,7 +122,7 @@ export function WelcomeSection() {
 
       {/* Mobile-First Portrait Layout (< md / 768px): Deliberate Scrapbook Composition */}
       <div
-        className="relative md:hidden w-full min-h-[max(100dvh,780px)] flex flex-col justify-between overflow-hidden pt-[66px] pb-4 px-3"
+        className="relative md:hidden w-full min-h-[max(100dvh,780px)] flex flex-col justify-between overflow-hidden pt-[74px] pb-4 px-3"
         style={{
           background:
             "radial-gradient(ellipse at 50% 42%, #134C2A 0%, #0B361D 62%, #062111 100%)",

@@ -16,6 +16,8 @@ export function HeroSection({ onStartJourney }: HeroSectionProps) {
       aria-label="Start the Journey Hero"
       className="relative w-full h-screen overflow-hidden flex flex-col justify-center items-center select-none"
     >
+      {/* Target anchor for #start-here */}
+      <div id="start-here" className="absolute top-0 left-0 w-full h-0 pointer-events-none" />
       {/* Background Layer: Handcrafted Chalkboard & Papercraft Environment */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <Image

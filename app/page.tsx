@@ -1,57 +1,93 @@
 "use client";
 
-import React, { useCallback } from "react";
-import Image from "next/image";
-import { TopHeader, HeroSection, WelcomeSection } from "@/components/nsc";
+import React, { useCallback, useEffect } from "react";
+import {
+  TopHeader,
+  HeroSection,
+  WelcomeSection,
+  SofaSection,
+  BreakTimeSection,
+  PinkHopeSection,
+  AchievementsSection,
+  Footer,
+  smoothScrollTo,
+  isSofaMessy,
+  triggerSofaNavWarning,
+} from "@/components/nsc";
 
 export default function Home() {
-  // Preserve "Start the Journey" button handler cleanly
+  // Global click interception for in-page section links to ensure smooth scroll animation
+  useEffect(() => {
+    const handleAnchorClick = (e: MouseEvent) => {
+      // Don't intercept if modifier keys pressed or default prevented
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const anchor = target.closest("a");
+      if (!anchor) return;
+
+      const href = anchor.getAttribute("href");
+      if (!href) return;
+
+      // Match in-page hash links like "#welcome" or "/#welcome"
+      const match = href.match(/^(\/)?#([a-zA-Z0-9_-]+)$/);
+      if (match) {
+        const targetId = match[2];
+        const el = document.getElementById(targetId);
+        if (el) {
+          e.preventDefault();
+          window.history.pushState(null, "", `#${targetId}`);
+          smoothScrollTo(targetId);
+        }
+      }
+    };
+
+    document.addEventListener("click", handleAnchorClick);
+    return () => document.removeEventListener("click", handleAnchorClick);
+  }, []);
+
+  // Preserve "Start the Journey" button handler with controlled smooth scroll
   const handleStartJourney = useCallback(() => {
-    const welcomeEl = document.getElementById("welcome");
-    if (welcomeEl) {
-      welcomeEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (isSofaMessy()) {
+      triggerSofaNavWarning();
+      return;
     }
+    window.history.pushState(null, "", "#welcome");
+    smoothScrollTo("welcome");
   }, []);
 
   return (
-    <main className="relative min-h-screen bg-[#080C0A] text-white selection:bg-emerald-500/25 selection:text-white">
+    <main className="relative min-h-screen bg-[#080C0A] text-white selection:bg-emerald-500/25 selection:text-white overflow-x-hidden">
       {/* 
-        Top Transparent Header:
-        - Official NSC Logo at top-left
-        - Official JOIN US badge (join-us.png) at top-right
+        Top Transparent Floating Navigation:
+        - Official NSC Logo on left
+        - Six enlarged navigation illustrations in center
+        - Official JOIN US badge on right
       */}
       <TopHeader />
 
-      {/* 
-        1. First Homepage (Hero Section) — Intact:
-        - Authentic full-screen chalkboard background (/assets/nsc/nsc-background.png)
-        - Authentic integrated NS Club logo on torn paper badge
-        - Interactive NSC Girl with 60 FPS directional tracking
-        - Tactile "Start the Journey" clickable sign held by NSC Girl
-      */}
+      {/* 1. Start Here (Hero Section) */}
       <HeroSection onStartJourney={handleStartJourney} />
 
-      {/* 2. Welcome Experience (Step 1 Static Visual Layout) */}
+      {/* 2. Welcome to NSC */}
       <WelcomeSection />
 
-      {/* Clean Footer featuring Official NS Club Brand */}
-      <footer className="w-full bg-black/95 py-10 px-5 sm:px-8 border-t border-emerald-950/60 flex flex-col items-center justify-center text-center text-xs font-mono text-stone-400">
-        <div className="w-11 h-11 relative mb-3 bg-white/90 rounded-xl p-1 shadow-md opacity-95 hover:opacity-100 transition-opacity">
-          <Image
-            src="/assets/nsc/nsc-logo.png"
-            alt="Natural Sciences Club Official Logo"
-            width={44}
-            height={44}
-            className="w-full h-full object-contain"
-          />
-        </div>
-        <p className="mb-1 text-white/90 font-medium">
-          Natural Sciences Club (NSC) • Faculty of Natural and Life Sciences
-        </p>
-        <p className="text-white/40">
-          University of Saad Dahlab Blida 1, Algeria • A Journey Inside NSC
-        </p>
-      </footer>
+      {/* 3. The Sofa (Interactive club-room scene) */}
+      <SofaSection />
+
+      {/* 4. The Break Time (Interactive cozy corner & Club Rule No. 02) */}
+      <BreakTimeSection />
+
+      {/* 5. Pink Hope (A Corner of Hope & Support) */}
+      <PinkHopeSection />
+
+      {/* 6. Our Achievements (Certificates, Medals & Awards Exhibition) */}
+      <AchievementsSection />
+
+      {/* Clean Scrapbook Footer featuring Official NSC Contacts & Social Links */}
+      <Footer />
     </main>
   );
 }
